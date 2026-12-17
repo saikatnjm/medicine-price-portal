@@ -27,12 +27,11 @@ interface DoctorPageProps {
 
 const getDoctorDetail = cache((slug: string) => services.doctors.getDoctorDetail(slug));
 
-/** Doctor pages are rendered on demand. */
-export const dynamicParams = true;
-
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  return [];
-}
+/**
+ * Rendered per request and never stored in the ISR cache (D44): crawlers walk thousands of these
+ * paths, and on Vercel every first render of an on-demand ISR path is a billed ISR write.
+ */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: DoctorPageProps): Promise<Metadata> {
   const lang = await initLocale(params);

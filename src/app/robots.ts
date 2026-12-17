@@ -27,6 +27,15 @@ const BLOCKED_CRAWLERS = [
   "PerplexityBot",
   "Google-Extended",
   "Applebot-Extended",
+  "cohere-ai",
+  "cohere-training-data-crawler",
+  "Diffbot",
+  "AI2Bot",
+  "Timpibot",
+  "ImagesiftBot",
+  "omgili",
+  "FacebookBot",
+  "PanguBot",
 ] as const;
 
 export default async function robots(): Promise<MetadataRoute.Robots> {

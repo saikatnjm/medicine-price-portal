@@ -36,15 +36,11 @@ interface GenericPageProps {
 /** Deduplicates the lookup between generateMetadata and the page render. */
 const getGenericDetail = cache((slug: string) => services.generics.getGenericDetail(slug));
 
-/** Number of generic pages prerendered at build time; the rest render on first request and are cached. */
-const PRERENDERED_GENERICS = 12;
-
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  const top = await services.generics.listTopGenerics(PRERENDERED_GENERICS);
-  return top.map(({ generic }) => ({ slug: generic.slug }));
-}
-
-export const dynamicParams = true;
+/**
+ * Rendered per request and never stored in the ISR cache (D44): crawlers walk thousands of these
+ * paths, and on Vercel every first render of an on-demand ISR path is a billed ISR write.
+ */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: GenericPageProps): Promise<Metadata> {
   const lang = await initLocale(params);

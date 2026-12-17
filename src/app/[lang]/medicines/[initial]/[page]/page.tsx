@@ -7,12 +7,11 @@ interface InitialPagedProps {
   params: Promise<{ lang?: string; initial: string; page: string }>;
 }
 
-/** Pages ≥ 2 render on first request and are then cached; "1", "02", "x" and out-of-range pages 404. */
-export async function generateStaticParams(): Promise<{ initial: string; page: string }[]> {
-  return [];
-}
-
-export const dynamicParams = true;
+/**
+ * Rendered per request and never stored in the ISR cache (D44): crawlers walk thousands of these
+ * paths, and on Vercel every first render of an on-demand ISR path is a billed ISR write.
+ */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: InitialPagedProps): Promise<Metadata> {
   const lang = await initLocale(params);

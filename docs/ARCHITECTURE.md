@@ -90,9 +90,9 @@ data/reports/       dgda-import-report.{md,json}, osm-import-report.{md,json}
 
 ## Rendering
 
-- **Medicine pages:** ~36k render on first request and are cached (`dynamicParams`). Unknown slugs → 404. SEO: indexable when `SITE_INDEXABLE=true`.
-- **Directory pages (facilities, doctors, pharmacies):** render on first request and cached. Individual detail pages (by slug) are indexable; list and filtered views are noindex with canonical to the clean path. Unknown slugs → 404.
-- **Location/Specialty pages:** render on first request and cached. Indexable if ≥3 related records exist (e.g., /hospitals/dhaka indexable only if 3+ hospitals in Dhaka).
+- **Medicine pages:** ~36k (×2 languages) render per request (`dynamic = "force-dynamic"`, D44), never stored in the ISR cache. Unknown slugs → 404. SEO: indexable when `SITE_INDEXABLE=true`.
+- **Directory pages (facilities, doctors, pharmacies):** detail pages render per request (D44), like generics, companies, locations and paged A–Z / dosage-form lists. Individual detail pages (by slug) are indexable; list and filtered views are noindex with canonical to the clean path. Unknown slugs → 404.
+- **Location/Specialty pages:** locations render per request (D44); specialties are prerendered. Indexable if ≥3 related records exist (e.g., /hospitals/dhaka indexable only if 3+ hospitals in Dhaka).
 - **Combination pages (e.g., /hospitals/dhaka/cardiology):** noindex if <3 records; canonical to the minimal path (e.g., /hospitals if 0-2 results, /hospitals/dhaka if 0-2 in specialty).
 - `/search` and `/search?q=...` are server-rendered from `searchParams`, always noindex with canonical to `/search`.
 - API routes: `/api/suggest` for autocomplete (GET, cached 5 min). `/api/*` disallowed in robots.txt.

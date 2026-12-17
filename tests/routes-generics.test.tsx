@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import GenericPage, { generateMetadata as genericMetadata, generateStaticParams } from "@/app/[lang]/generics/[slug]/page";
+import GenericPage, { dynamic as genericDynamic, generateMetadata as genericMetadata } from "@/app/[lang]/generics/[slug]/page";
 import GenericsPage, { generateMetadata as genericsMetadata } from "@/app/[lang]/generics/page";
 import MedicinePage from "@/app/[lang]/medicine/[slug]/page";
 import { setLocale } from "@/i18n/server";
@@ -84,10 +84,8 @@ describe("generic pages (real seed data)", { timeout: 30_000 }, () => {
     expect(metadata.alternates?.canonical).toBe("/bn/generics/paracetamol");
   });
 
-  it("prerenders only the top generics", async () => {
-    const slugs = (await generateStaticParams()).map((p) => p.slug);
-    expect(slugs.length).toBe(12);
-    expect(slugs).toContain("paracetamol");
+  it("renders per request instead of writing on-demand paths to the ISR cache (D44)", () => {
+    expect(genericDynamic).toBe("force-dynamic");
   });
 
   it("unknown generic slug triggers not-found", async () => {

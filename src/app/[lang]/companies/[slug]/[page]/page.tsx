@@ -18,12 +18,11 @@ const getCompanyPage = cache(async (slug: string, segment: string) => {
   return page ? services.companies.getCompanyDetail(slug, page) : null;
 });
 
-/** Rendered on first request and cached. */
-export async function generateStaticParams(): Promise<{ slug: string; page: string }[]> {
-  return [];
-}
-
-export const dynamicParams = true;
+/**
+ * Rendered per request and never stored in the ISR cache (D44): crawlers walk thousands of these
+ * paths, and on Vercel every first render of an on-demand ISR path is a billed ISR write.
+ */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: CompanyListPageProps): Promise<Metadata> {
   const lang = await initLocale(params);

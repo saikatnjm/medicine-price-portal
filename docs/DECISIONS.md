@@ -196,3 +196,21 @@ passed per link); robots.txt disallows SEO-tool and AI-training crawlers (search
 enforce with the Vercel Firewall bot rules); medicine-page related lists are capped at 12 instead of 30
 (supersedes the cap in D23), reducing HTML/RSC size per page. Each production deploy starts with an
 empty ISR cache, so batch deploys.
+
+## D44 — Long-tail pages render per request, not through ISR
+
+Supersedes the "rendered on first request and cached" (`dynamicParams = true`) part of D23 and the
+route comments. After D43 the account still went over Hobby's 200K ISR writes (212,612 in the 30 days
+to 2026-12-17, 99.6% from this project), with no deploy since 2026-11-09 and no time-based or tag
+revalidation. The writes were first renders of on-demand ISR paths: every new path a crawler fetched
+(HTML and RSC entries) was written to the ISR cache, even unknown slugs that 404. The sitemaps list
+~83k URLs; Observability showed `/[lang]/medicine/[slug]` with 9K paths, 16K writes and only 1.3K
+reads in 12 hours, so the cache was almost never reused. The detail and paged-list routes with
+data-driven params (medicine, generics, hospital, pharmacy, doctor, locations, companies and their
+pages, dosage-form pages, A–Z pages ≥ 2) now set `export const dynamic = "force-dynamic"` and drop
+`generateStaticParams`/`dynamicParams`. They cost one function invocation per request, which ISR also
+cost for a first render, and no ISR reads or writes. Small finite routes (home, hubs, A–Z first
+pages, dosage-form first pages, specialties, guides) stay prerendered. SEO is unchanged: same HTML,
+status codes and sitemaps. robots.txt also disallows more AI-training crawlers. Crawler volume still
+drives function invocations and CPU, so the Vercel Firewall AI Bots rule (Log or Deny) is the
+owner's choice.

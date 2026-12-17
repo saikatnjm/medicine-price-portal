@@ -45,11 +45,11 @@ const TRUST_KEY: Record<ProvenanceStatus, MessageKey> = {
 
 const getPharmacyDetail = cache((slug: string) => services.pharmacies.getPharmacyDetail(slug));
 
-// Large record set: render on demand instead of pre-rendering every pharmacy.
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  return [];
-}
-export const dynamicParams = true;
+/**
+ * Rendered per request and never stored in the ISR cache (D44): crawlers walk thousands of these
+ * paths, and on Vercel every first render of an on-demand ISR path is a billed ISR write.
+ */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PharmacyPageProps): Promise<Metadata> {
   const lang = await initLocale(params);

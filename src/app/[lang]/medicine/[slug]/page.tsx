@@ -38,15 +38,10 @@ interface MedicinePageProps {
 const getMedicineDetail = cache((slug: string) => services.medicines.getMedicineDetail(slug));
 
 /**
- * Only the homepage examples are prerendered; the rest of the catalogue
- * (tens of thousands of products) is rendered on first request and then cached.
+ * Rendered per request and never stored in the ISR cache (D44): crawlers walk thousands of these
+ * paths, and on Vercel every first render of an on-demand ISR path is a billed ISR write.
  */
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  const popular = await services.medicines.listPopularMedicines();
-  return popular.map(({ medicine }) => ({ slug: medicine.slug }));
-}
-
-export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: MedicinePageProps): Promise<Metadata> {
   const lang = await initLocale(params);

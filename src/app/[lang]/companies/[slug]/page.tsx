@@ -11,12 +11,11 @@ interface CompanyPageProps {
 
 const getCompany = cache((slug: string) => services.companies.getCompanyDetail(slug, 1));
 
-/** Only the largest companies are prerendered; the rest render on first request and are cached. */
-export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  return (await services.companies.listRanked()).slice(0, 12).map(({ manufacturer }) => ({ slug: manufacturer.slug }));
-}
-
-export const dynamicParams = true;
+/**
+ * Rendered per request and never stored in the ISR cache (D44): crawlers walk thousands of these
+ * paths, and on Vercel every first render of an on-demand ISR path is a billed ISR write.
+ */
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: CompanyPageProps): Promise<Metadata> {
   const lang = await initLocale(params);
